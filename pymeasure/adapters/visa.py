@@ -160,7 +160,8 @@ class VISAAdapter(Adapter):
     def timeout(self) -> int | None:
         """Control the connection timeout in integer milliseconds.
 
-        ``None`` means no timeout and is translated to PyVISA's ``float("inf")``.
+        ``None`` means no timeout and is translated to PyVISA's ``float("inf")``, which is also
+        accepted directly.
         PyVISA's infinite timeout is reported as ``None`` and finite values are truncated to
         whole milliseconds. A :class:`~pymeasure.adapters.ProtocolAdapter` connection is passed
         through unchanged in both directions.
@@ -177,7 +178,10 @@ class VISAAdapter(Adapter):
         if isinstance(self.connection, ProtocolAdapter):
             self.connection.timeout = value
             return
-        visa_resource(self).timeout = float("inf") if value is None else int(value)
+        if value is None or value == float("inf"):
+            visa_resource(self).timeout = float("inf")
+        else:
+            visa_resource(self).timeout = int(value)
 
     def _write_bytes(self, content: bytes, **kwargs) -> None:
         """Write the bytes `content` to the instrument.

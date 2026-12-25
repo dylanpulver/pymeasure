@@ -151,6 +151,16 @@ def test_timeout_infinite_maps_to_none(make_visa_adapter):
     assert adapter.timeout is None
 
 
+def test_timeout_infinity_is_accepted_like_none(make_visa_adapter):
+    """``float("inf")`` is PyVISA's infinite timeout and is reported as ``None``."""
+    adapter = make_visa_adapter()
+    adapter.timeout = float("inf")
+    assert adapter.timeout is None
+    assert _resource(adapter).timeout == float("inf")
+    adapter.timeout = 0
+    assert adapter.timeout == 0
+
+
 def test_timeout_with_protocol_adapter_roundtrip():
     """Values pass through unchanged on a ProtocolAdapter connection, without inf translation."""
     protocol = ProtocolAdapter(connection_attributes={"timeout": 250})
